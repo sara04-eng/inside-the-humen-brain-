@@ -1,0 +1,513 @@
+ /*===========================================================
+   Inside The Human Brain — style.css
+   Design: one neural canvas, five regions, each its own signal color.
+=========================================================== */
+ 
+:root {
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+ 
+  /* Shared neural canvas */
+  --brain-bg: #0a0a12;
+  --brain-bg-deep: #050509;
+  --synapse-line: rgba(255, 255, 255, 0.08);
+  --text-light: #f4f2ff;
+  --text-dim: rgba(244, 242, 255, 0.7);
+ 
+  /* Region signal colors */
+  --memories: #8a6fd8;
+  --memories-soft: #c9bdf0;
+  --dreams: #5b7fd6;
+  --dreams-soft: #aac0f2;
+  --fears: #b5384a;
+  --fears-soft: #f08a9a;
+  --happiness: #f2c14e;
+  --happiness-soft: #ffe6a3;
+  --creativity-a: #3ddbc4;
+  --creativity-b: #ff5ec4;
+ 
+  --progress: 0%;
+}
+ 
+/*  Dark mode  */
+body.dark-mode {
+  --brain-bg: #020203;
+  --brain-bg-deep: #000000;
+  --text-dim: rgba(244, 242, 255, 0.55);
+}
+ 
+/*  Reset  */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+html { scroll-behavior: smooth; }
+ 
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  background: var(--brain-bg);
+  color: var(--text-light);
+  cursor: none;
+}
+ 
+@media (max-width: 768px) {
+  body { cursor: auto; }
+  .custom-cursor { display: none !important; }
+}
+ 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+ 
+::selection { background: var(--creativity-a); color: #000; }
+ 
+button { font-family: inherit; }
+ 
+/*  Custom cursor  */
+.custom-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--creativity-a) 45%, transparent 75%);
+  box-shadow: 0 0 14px 4px rgba(61, 219, 196, 0.55);
+  transform: translate(-50%, -50%);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform;
+}
+ 
+/*  Pulse track  */
+.pulse-track {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  z-index: 1000;
+  background: rgba(255,255,255,0.06);
+}
+ 
+.pulse-track__line {
+  position: absolute;
+  inset: 0;
+  width: var(--progress);
+  background: linear-gradient(90deg, var(--memories), var(--dreams), var(--fears), var(--happiness), var(--creativity-a));
+  transition: width 0.05s linear;
+}
+ 
+.pulse-track__node {
+  position: absolute;
+  top: 50%;
+  left: var(--progress);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px 4px rgba(255,255,255,0.7);
+  transform: translate(-50%, -50%);
+  transition: left 0.05s linear;
+}
+ 
+/*  Mode toggle  */
+.mode-toggle {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 1000;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+.mode-toggle:hover { transform: scale(1.08); background: rgba(255,255,255,0.12); }
+.mode-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+ 
+/* 
+   Generic scene scaffolding
+ */
+.scene {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brain-bg);
+}
+ 
+.neuron-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+ 
+.region-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}
+ 
+.scene__content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 8vw;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.scene__content.in-view { opacity: 1; transform: translateY(0); }
+ 
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+  display: inline-block;
+}
+.eyebrow--memories { color: var(--memories-soft); }
+.eyebrow--dreams { color: var(--dreams-soft); }
+.eyebrow--fears { color: var(--fears-soft); }
+.eyebrow--happiness { color: var(--happiness-soft); }
+.eyebrow--creativity { color: var(--creativity-a); }
+ 
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  color: var(--text-light);
+  line-height: 1.1;
+  margin-bottom: 18px;
+  letter-spacing: -0.01em;
+}
+ 
+.section-text {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  color: var(--text-dim);
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+ 
+/* 
+   SECTION 0 — Entry
+ */
+.scene--entry { background: radial-gradient(ellipse at 50% 40%, #131023 0%, var(--brain-bg) 70%); }
+ 
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 7vw, 4.8rem);
+  line-height: 1.12;
+  color: var(--text-light);
+  letter-spacing: -0.02em;
+}
+.hero-title span {
+  background: linear-gradient(90deg, var(--memories-soft), var(--dreams-soft), var(--fears-soft), var(--happiness-soft), var(--creativity-a));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+ 
+.hero-sub {
+  margin-top: 20px;
+  font-weight: 300;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  color: var(--text-dim);
+  max-width: 480px;
+  margin-inline: auto;
+  line-height: 1.75;
+}
+ 
+.start-btn {
+  margin-top: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 32px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-light);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.start-btn:hover { transform: translateY(-3px); background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
+.start-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.start-btn__spark {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--creativity-a);
+  box-shadow: 0 0 10px 3px rgba(61, 219, 196, 0.7);
+  animation: sparkPulse 1.4s ease-in-out infinite;
+}
+@keyframes sparkPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.5; }
+}
+ 
+.scroll-hint {
+  position: absolute;
+  bottom: 5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+}
+.scroll-hint span {
+  width: 22px; height: 36px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  position: relative;
+}
+.scroll-hint span::before {
+  content: '';
+  position: absolute;
+  top: 6px; left: 50%;
+  width: 4px; height: 8px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  animation: scrollDot 1.6s ease-in-out infinite;
+}
+.scroll-hint small { font-size: 0.7rem; letter-spacing: 0.05em; }
+@keyframes scrollDot {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  70% { transform: translate(-50%, 14px); opacity: 0; }
+  100% { opacity: 0; }
+}
+ 
+/* 
+   SECTION 1 — Memories
+*/
+.scene--memories .region-glow {
+  background: radial-gradient(circle at 50% 45%, rgba(138, 111, 216, 0.35), transparent 65%);
+}
+ 
+.memory-fragments {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.fragment {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 189, 240, 0.55), rgba(138, 111, 216, 0.05) 70%);
+  filter: blur(0.5px);
+  animation: fragmentDrift linear infinite;
+}
+@keyframes fragmentDrift {
+  0% { transform: translateY(8vh) scale(0.8); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.6; }
+  100% { transform: translateY(-90vh) scale(1.1); opacity: 0; }
+}
+ 
+/* 
+   SECTION 2 — Dreams
+ */
+.scene--dreams .region-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(91, 127, 214, 0.35), transparent 65%);
+}
+ 
+.dream-shapes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.dream-shape {
+  position: absolute;
+  border: 1px solid rgba(170, 192, 242, 0.4);
+  animation: dreamFloat ease-in-out infinite, dreamMorph ease-in-out infinite;
+}
+@keyframes dreamFloat {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(20px, -30px) rotate(15deg); }
+}
+@keyframes dreamMorph {
+  0%, 100% { border-radius: 40% 60% 60% 40% / 40% 40% 60% 60%; }
+  50% { border-radius: 60% 40% 40% 60% / 60% 60% 40% 40%; }
+}
+ 
+/* 
+   SECTION 3 — Fears
+ */
+.scene--fears .region-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(181, 56, 74, 0.32), transparent 65%);
+}
+.scene--fears { background: #0a0608; }
+ 
+.fear-cracks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+ 
+/* 
+   SECTION 4 — Happiness
+ */
+.scene--happiness .region-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(242, 193, 78, 0.4), transparent 65%);
+}
+ 
+.happy-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.happy-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--happiness) 60%, transparent 100%);
+  animation: happyRise linear infinite;
+}
+@keyframes happyRise {
+  0% { transform: translateY(10vh) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+}
+ 
+/*
+   SECTION 5 — Creativity
+ */
+.scene--creativity .region-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 94, 196, 0.3), transparent 65%);
+}
+ 
+.creative-strokes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.creative-strokes path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 600;
+  animation: drawStroke 6s ease-in-out infinite;
+}
+@keyframes drawStroke {
+  0% { stroke-dashoffset: 600; }
+  45%, 55% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -600; }
+}
+ 
+/*
+   SECTION 6 — Final
+ */
+.scene--final { background: radial-gradient(ellipse at 50% 50%, #14101f 0%, var(--brain-bg-deep) 75%); }
+ 
+.final-glow {
+  position: absolute;
+  width: 60vw; height: 60vw;
+  max-width: 700px; max-height: 700px;
+  background: radial-gradient(circle, rgba(61, 219, 196, 0.18), transparent 70%);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  animation: pulseGlow 5s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+ 
+.final-title {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4.6vw, 2.8rem);
+  color: var(--text-light);
+  line-height: 1.5;
+  display: inline;
+}
+ 
+.typing-cursor {
+  position: relative;
+  z-index: 2;
+  color: var(--creativity-a);
+  font-size: clamp(1.6rem, 4.6vw, 2.8rem);
+  font-weight: 300;
+  animation: blinkCursor 0.9s step-end infinite;
+  margin-inline-start: 4px;
+}
+@keyframes blinkCursor {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+ 
+.restart-btn {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  margin: 44px auto 0;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1px solid var(--creativity-a);
+  background: transparent;
+  color: var(--creativity-a);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: background 0.25s ease, color 0.25s ease, opacity 0.6s ease, transform 0.2s ease;
+}
+.restart-btn.visible { opacity: 1; }
+.restart-btn:hover { background: var(--creativity-a); color: #06110f; transform: translateY(-3px); }
+.restart-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.restart-btn__icon { display: inline-block; transform: rotate(180deg); }
+ 
+/* 
+   Responsive
+ */
+@media (max-width: 640px) {
+  .scene__content { padding: 0 7vw; }
+  .section-text { max-width: 100%; }
+}

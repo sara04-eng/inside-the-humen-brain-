@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inside The Human Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+  <!--Scroll Progress as a traveling signal -->
+  <div class="pulse-track" aria-hidden="true">
+    <div class="pulse-track__line"></div>
+    <div class="pulse-track__node" id="trackNode"></div>
+  </div>
+ 
+  <!-- Dark mode button -->
+  <button class="mode-toggle" id="modeToggle" aria-label="Toggle dark mode">
+    <span class="mode-toggle__icon">☀️</span>
+  </button>
+ 
+  <!-- Custom cursor  -->
+  <div class="custom-cursor" id="customCursor"></div>
+ 
+  <main>
+ 
+    <!--  Section 0 : Entry  -->
+    <section class="scene scene--entry" id="entry">
+      <svg class="neuron-field" id="entryNeurons" aria-hidden="true"></svg>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow">A journey with no map</p>
+        <h1 class="hero-title">Inside The<br><span>Human Brain</span></h1>
+        <p class="hero-sub">Every scroll fires a new region. Follow the signal through memory, dreams, fear, joy, and imagination.</p>
+        <button class="start-btn" id="startBtn">
+          <span>Enter The Mind</span>
+          <span class="start-btn__spark"></span>
+        </button>
+      </div>
+ 
+      <div class="scroll-hint" aria-hidden="true">
+        <span></span>
+        <small>Scroll to begin</small>
+      </div>
+    </section>
+ 
+    <!--  Section 1 : Memories -->
+    <section class="scene scene--memories" id="memories">
+      <svg class="neuron-field" id="memoriesNeurons" aria-hidden="true"></svg>
+      <div class="region-glow" aria-hidden="true"></div>
+ 
+      <div class="memory-fragments" id="memoryFragments" aria-hidden="true"></div>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow eyebrow--memories">Region 01</p>
+        <h2 class="section-title">Memories</h2>
+        <p class="section-text">Fragments drift and resurface, each one a flicker of something once lived — never quite gone, never quite whole.</p>
+      </div>
+    </section>
+ 
+    <!-- Section 2 : Dreams  -->
+    <section class="scene scene--dreams" id="dreams">
+      <svg class="neuron-field" id="dreamsNeurons" aria-hidden="true"></svg>
+      <div class="region-glow" aria-hidden="true"></div>
+ 
+      <div class="dream-shapes" id="dreamShapes" aria-hidden="true"></div>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow eyebrow--dreams">Region 02</p>
+        <h2 class="section-title section-title--light">Dreams</h2>
+        <p class="section-text section-text--light">Logic dissolves here. Shapes drift weightless, half-formed, rearranging themselves into worlds that only make sense while you're in them.</p>
+      </div>
+    </section>
+ 
+    <!--  Section 3 : Fears  -->
+    <section class="scene scene--fears" id="fears">
+      <svg class="neuron-field" id="fearsNeurons" aria-hidden="true"></svg>
+      <div class="region-glow" aria-hidden="true"></div>
+ 
+      <canvas class="fear-cracks" id="fearCracks" aria-hidden="true"></canvas>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow eyebrow--fears">Region 03</p>
+        <h2 class="section-title section-title--light">Fears</h2>
+        <p class="section-text section-text--light" id="fearsText">Move your cursor. Watch the signal fracture — fear doesn't reason, it reacts.</p>
+      </div>
+    </section>
+ 
+    <!--  Section 4 : Happiness  -->
+    <section class="scene scene--happiness" id="happiness">
+      <svg class="neuron-field" id="happinessNeurons" aria-hidden="true"></svg>
+      <div class="region-glow" aria-hidden="true"></div>
+ 
+      <div class="happy-particles" id="happyParticles" aria-hidden="true"></div>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow eyebrow--happiness">Region 04</p>
+        <h2 class="section-title">Happiness</h2>
+        <p class="section-text">Warm signals spread fast and wide, lighting up every connection they touch. This is the region that makes everything else worth feeling.</p>
+      </div>
+    </section>
+ 
+    <!--  Section 5 : Creativity  -->
+    <section class="scene scene--creativity" id="creativity">
+      <svg class="neuron-field" id="creativityNeurons" aria-hidden="true"></svg>
+      <div class="region-glow" aria-hidden="true"></div>
+ 
+      <svg class="creative-strokes" id="creativeStrokes" aria-hidden="true"></svg>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow eyebrow--creativity">Region 05</p>
+        <h2 class="section-title section-title--light">Creativity</h2>
+        <p class="section-text section-text--light">No fixed paths here — only new ones being drawn. This is where unrelated ideas meet and become something that didn't exist a second ago.</p>
+      </div>
+    </section>
+ 
+    <!--  Section 6 : Final Message  -->
+    <section class="scene scene--final" id="final">
+      <svg class="neuron-field" id="finalNeurons" aria-hidden="true"></svg>
+      <div class="final-glow" aria-hidden="true"></div>
+ 
+      <div class="scene__content scene__content--center">
+        <p class="eyebrow">End of signal</p>
+        <h2 class="final-title" id="typingText"></h2>
+        <span class="typing-cursor" id="typingCursor">|</span>
+        <button class="restart-btn" id="restartBtn">
+          <span>Rewire & Restart</span>
+          <span class="restart-btn__icon">↑</span>
+        </button>
+      </div>
+    </section>
+ 
+  </main>
+ 
+<script src="script.js"></script>
+</body>
+</html>
